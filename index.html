@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avaliação Final · Administração de Materiais e Controle de Estoque</title>
+<style>
+:root{
+  --bg:#070b14; --bg2:#0d1424; --card:#111a2e; --card2:#15203a; --line:#22304f;
+  --txt:#e6edf7; --mut:#8a9bb8; --cy:#22d3ee; --gr:#34d399; --rd:#fb7185; --am:#fbbf24; --vi:#818cf8;
+  --mono:'JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--txt);min-height:100vh;line-height:1.5;
+  background:
+   radial-gradient(900px 500px at 10% -10%,rgba(34,211,238,.10),transparent 60%),
+   radial-gradient(800px 500px at 100% 0%,rgba(129,140,248,.10),transparent 60%),
+   linear-gradient(var(--bg),var(--bg));
+  background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:linear-gradient(rgba(34,211,238,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.05) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 75%)}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:22px 16px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.brand{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;color:var(--cy);text-transform:uppercase}
+.brand b{color:var(--txt)}
+.chip{font-family:var(--mono);font-size:.72rem;color:var(--mut);border:1px solid var(--line);padding:5px 10px;border-radius:999px;background:rgba(17,26,46,.6)}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 20px 60px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.03)}
+h1{font-size:clamp(1.55rem,4.4vw,2.25rem);line-height:1.15;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--cy),var(--vi));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin-top:10px}
+.tag{font-family:var(--mono);font-size:.74rem;color:var(--cy);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;display:block}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.meta div{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.meta strong{display:block;font-family:var(--mono);font-size:1.35rem;color:var(--cy)}
+.meta small{color:var(--mut);font-size:.78rem}
+label{display:block;font-family:var(--mono);font-size:.74rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin:14px 0 6px}
+input[type=text]{width:100%;background:#0a1120;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px 14px;font-size:1rem;font-family:var(--sans);outline:none;transition:.2s}
+input[type=text]:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+input.err{border-color:var(--rd);box-shadow:0 0 0 3px rgba(251,113,133,.15)}
+.hint{color:var(--rd);font-size:.85rem;margin-top:8px;min-height:1.2em}
+.rules{margin-top:20px;padding:14px 16px;border-left:3px solid var(--cy);background:rgba(34,211,238,.05);border-radius:0 10px 10px 0;color:var(--mut);font-size:.92rem}
+.rules li{margin-left:18px;margin-top:4px}
+.btn{font-family:var(--mono);font-weight:700;letter-spacing:.04em;border:0;border-radius:12px;padding:14px 22px;font-size:.95rem;cursor:pointer;transition:.2s;color:#04101c;background:linear-gradient(90deg,var(--cy),#38bdf8)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px -10px rgba(34,211,238,.6)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--cy);box-shadow:none;color:var(--cy)}
+.btn.go{background:linear-gradient(90deg,var(--gr),#10b981)}
+.btn.block{width:100%;margin-top:22px}
+.hidden{display:none!important}
+
+/* progress */
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bar{flex:1;height:8px;border-radius:99px;background:#0a1120;border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--vi));transition:width .35s}
+.prog span{font-family:var(--mono);font-size:.8rem;color:var(--mut);white-space:nowrap}
+.who{font-family:var(--mono);font-size:.74rem;color:var(--mut);margin-bottom:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.who b{color:var(--txt);font-weight:600}
+.qcard .topic{font-family:var(--mono);font-size:.72rem;color:var(--vi);letter-spacing:.1em;text-transform:uppercase}
+.qcard h2{font-size:clamp(1.08rem,2.8vw,1.3rem);line-height:1.4;margin:10px 0 20px;font-weight:600}
+.num{display:inline-block;font-family:var(--mono);color:var(--cy);margin-right:8px}
+.opt{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;font-size:1rem;font-family:var(--sans);transition:.18s}
+.opt:hover{border-color:var(--cy);background:rgba(34,211,238,.05)}
+.opt .l{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;background:#0a1120;border:1px solid var(--line);color:var(--mut);transition:.18s}
+.opt.sel{border-color:var(--cy);background:rgba(34,211,238,.09);box-shadow:0 0 0 1px var(--cy) inset}
+.opt.sel .l{background:var(--cy);color:#04101c;border-color:var(--cy)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:22px}
+.dot{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:#0a1120;color:var(--mut);font-family:var(--mono);font-size:.72rem;cursor:pointer;transition:.15s}
+.dot:hover{border-color:var(--cy)}
+.dot.ans{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.5);color:var(--cy)}
+.dot.cur{outline:2px solid var(--cy);outline-offset:1px;color:var(--txt)}
+.dotlbl{font-family:var(--mono);font-size:.72rem;color:var(--mut);margin-top:16px;text-transform:uppercase;letter-spacing:.1em}
+
+/* result */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.ring{--p:0;width:170px;height:170px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--c,var(--cy)) calc(var(--p)*1%),#0a1120 0);position:relative}
+.ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--card)}
+.ring div{position:relative;text-align:center}
+.ring strong{font-family:var(--mono);font-size:2.6rem;line-height:1;display:block}
+.ring small{font-family:var(--mono);color:var(--mut);font-size:.78rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.025);text-align:center}
+.stat strong{display:block;font-family:var(--mono);font-size:1.5rem}
+.stat small{color:var(--mut);font-size:.76rem}
+.stat.ok strong{color:var(--gr)} .stat.no strong{color:var(--rd)} .stat.pc strong{color:var(--am)}
+.verdict{margin-top:14px;font-size:1.02rem}
+.id{font-family:var(--mono);font-size:.78rem;color:var(--mut);margin-top:6px}
+.id b{color:var(--txt)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.tabs{display:flex;gap:8px;margin:28px 0 14px;flex-wrap:wrap}
+.tab{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:999px;padding:8px 14px;cursor:pointer;transition:.15s}
+.tab.on{background:var(--cy);color:#04101c;border-color:var(--cy);font-weight:700}
+.rev{border:1px solid var(--line);border-left-width:4px;border-radius:14px;padding:16px 18px;margin-bottom:12px;background:rgba(255,255,255,.02)}
+.rev.ok{border-left-color:var(--gr)} .rev.no{border-left-color:var(--rd)}
+.rev .hd{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px;font-family:var(--mono);font-size:.74rem;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.badge{padding:3px 10px;border-radius:99px;font-weight:700;font-size:.72rem}
+.ok .badge{background:rgba(52,211,153,.15);color:var(--gr)} .no .badge{background:rgba(251,113,133,.15);color:var(--rd)}
+.rev p.q{font-weight:600;margin:4px 0 10px}
+.ln{font-size:.93rem;margin:3px 0}
+.ln i{font-style:normal;font-family:var(--mono);font-size:.74rem;color:var(--mut);margin-right:6px;text-transform:uppercase}
+.ln.g{color:var(--gr)} .ln.r{color:var(--rd)}
+.exp{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(129,140,248,.08);color:#c7d0ff;font-size:.9rem}
+footer{margin-top:30px;text-align:center;color:var(--mut);font-family:var(--mono);font-size:.7rem;letter-spacing:.08em}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--card2);border:1px solid var(--cy);color:var(--txt);padding:11px 18px;border-radius:12px;font-size:.88rem;transition:.3s;z-index:20;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:620px){
+  .card{padding:20px 16px}.hero{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .meta{grid-template-columns:1fr 1fr 1fr;gap:6px}.meta strong{font-size:1.1rem}
+  .dots{grid-template-columns:repeat(6,1fr)}.nav .btn{flex:1}
+}
+@media print{
+  :root{--bg:#fff;--bg2:#fff;--card:#fff;--card2:#fff;--line:#c8d0de;--txt:#111;--mut:#555;--cy:#0369a1;--gr:#047857;--rd:#be123c;--am:#b45309;--vi:#4338ca}
+  body,body::before{background:#fff!important}body::before{display:none}
+  .card{box-shadow:none;border-color:#ccc}.actions,.tabs,.toast,#screenStart,#screenQuiz,footer{display:none!important}
+  .ring::before{background:#fff}.ring{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rev{break-inside:avoid}.rev.hide{display:block!important}
+  .exp{background:#eef0ff;color:#222}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">SEST SENAT <b>Petrolina</b> · Curso Técnico em Logística</div>
+    <div class="chip" id="chipTimer">avaliação final</div>
+  </header>
+
+  <!-- INÍCIO -->
+  <section id="screenStart" class="card">
+    <span class="tag">// avaliação final do módulo</span>
+    <h1>Administração de Materiais <span>e Controle de Estoque</span></h1>
+    <p class="sub">Compras, recebimento, gestão de estoque, cálculos e armazenagem. Leia com atenção e marque a alternativa que considera correta.</p>
+    <div class="meta">
+      <div><strong>30</strong><small>questões</small></div>
+      <div><strong>A–C</strong><small>alternativas</small></div>
+      <div><strong>10,0</strong><small>nota máxima</small></div>
+    </div>
+    <label for="nome">Nome completo</label>
+    <input type="text" id="nome" placeholder="Digite seu nome completo" autocomplete="name" maxlength="80">
+    <label for="curso">Curso</label>
+    <input type="text" id="curso" placeholder="Digite o nome do seu curso" maxlength="80">
+    <div class="hint" id="hint"></div>
+    <ul class="rules">
+      <li>Cada questão tem <b>uma única</b> alternativa correta e vale <b>0,33 ponto</b> (30 questões = 10,0).</li>
+      <li>Você pode voltar e mudar uma resposta antes de finalizar.</li>
+      <li>O botão <b>Finalizar</b> só libera depois que todas as questões forem respondidas.</li>
+      <li>Ao final, você vê sua nota, acertos, erros e a correção de cada questão. Não feche nem atualize a página durante a prova.</li>
+    </ul>
+    <button class="btn block" id="btnStart">INICIAR AVALIAÇÃO →</button>
+  </section>
+
+  <!-- QUESTÕES -->
+  <section id="screenQuiz" class="hidden">
+    <div class="who"><span>aluno: <b id="whoNome"></b></span><span>curso: <b id="whoCurso"></b></span></div>
+    <div class="prog"><div class="bar"><i id="barFill"></i></div><span id="progTxt">0/30</span></div>
+    <div class="card qcard">
+      <div class="topic" id="qTopic"></div>
+      <h2 id="qText"></h2>
+      <div id="qOpts"></div>
+      <div class="nav">
+        <button class="btn ghost" id="btnPrev">← Anterior</button>
+        <button class="btn" id="btnNext">Próxima →</button>
+        <button class="btn go hidden" id="btnFinish">FINALIZAR ✓</button>
+      </div>
+      <div class="dotlbl" id="dotLbl">navegação rápida</div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="screenResult" class="hidden">
+    <div class="card">
+      <span class="tag">// resultado final</span>
+      <div class="hero">
+        <div class="ring" id="ring"><div><strong id="rNota">0,0</strong><small>de 10,0</small></div></div>
+        <div>
+          <h1 id="rTitle"></h1>
+          <p class="verdict" id="rVerdict"></p>
+          <p class="id">aluno: <b id="rNome"></b><br>curso: <b id="rCurso"></b><br>data: <b id="rData"></b></p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat ok"><strong id="rAc">0</strong><small>acertos</small></div>
+        <div class="stat no"><strong id="rEr">0</strong><small>erros</small></div>
+        <div class="stat pc"><strong id="rPc">0%</strong><small>aproveitamento</small></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnPrint">🖨 Imprimir / salvar PDF</button>
+        <button class="btn ghost" id="btnCopy">⧉ Copiar resultado</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-f="all">Todas (30)</button>
+      <button class="tab" data-f="ok" id="tabOk">Acertos</button>
+      <button class="tab" data-f="no" id="tabNo">Erros</button>
+    </div>
+    <div id="review"></div>
+  </section>
+
+  <footer>ADMINISTRAÇÃO DE MATERIAIS E CONTROLE DE ESTOQUE · AVALIAÇÃO FINAL</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== CONFIGURAÇÕES DO PROFESSOR ===== */
+const MOSTRAR_CORRECAO = true;   // true: mostra a alternativa correta e o comentário ao final. false: mostra só acertou/errou.
+const NOTA_MAXIMA = 10;
+const MEDIA = 6;                 // nota mínima para considerar aprovado
+
+/* ===== BANCO DE QUESTÕES ===== */
+const Q = [{"tema": "Compras · Custo total", "q": "Na análise de custo total (TCO), o preço de etiqueta é chamado de “ponta do iceberg” porque:", "opts": ["o preço de etiqueta já inclui todos os custos da compra", "frete, devoluções e prazo também pesam no custo final", "os custos escondidos só aparecem depois de vender o item"], "exp": "O TCO soma frete, devoluções, armazenagem, custo financeiro do prazo e outros custos além do preço unitário."}, {"tema": "Compras · CIF e FOB", "q": "Na modalidade FOB, quem normalmente paga o frete e assume o risco do transporte?", "opts": ["O fornecedor, até a entrega no destino final", "As duas partes, dividindo metade do custo", "O comprador, desde a saída da mercadoria"], "exp": "No FOB o comprador paga o frete, escolhe a transportadora e assume o risco desde a saída. No CIF é o fornecedor."}, {"tema": "Compras · Savings", "q": "Preço de referência de R$ 20,00 e preço negociado de R$ 18,80 para 5.000 unidades. Qual foi o savings?", "opts": ["R$ 6.000,00", "R$ 1.200,00", "R$ 9.400,00"], "exp": "Savings = (referência − negociado) × quantidade = (20,00 − 18,80) × 5.000 = R$ 6.000."}, {"tema": "Compras · Matriz de Kraljic", "q": "Segundo a matriz de Kraljic, um item de alto impacto financeiro e alto risco de fornecimento é classificado como:", "opts": ["Alavancagem", "Gargalo", "Estratégico"], "exp": "Alto impacto e alto risco = item estratégico, que pede parceria de longo prazo. Alavancagem tem alto impacto e baixo risco; gargalo tem baixo impacto e alto risco."}, {"tema": "Compras · Risco de suprimento", "q": "A principal lição do caso Nokia x Ericsson (incêndio na fábrica de chips, em 2000) é:", "opts": ["fechar contrato exclusivo com o fornecedor mais barato", "ter um plano B pronto antes da crise em itens críticos", "reagir só depois que a falta aparecer na linha de produção"], "exp": "A Nokia tinha mais de uma fonte e reagiu rápido. A Ericsson dependia de fonte única e sofreu prejuízo de bilhões."}, {"tema": "Recebimento · Conferência cega", "q": "Na conferência cega, o conferente:", "opts": ["conta a mercadoria sem ver a quantidade esperada", "recebe a nota fiscal com as quantidades já destacadas", "confirma o total informado no pedido de compra"], "exp": "A quantidade fica oculta até o operador registrar a contagem real. Isso elimina a conferência por confiança."}, {"tema": "Recebimento · Documentos", "q": "Qual documento é o aviso prévio de embarque enviado pelo fornecedor antes da entrega e integrado ao WMS?", "opts": ["CT-e", "ASN", "Romaneio"], "exp": "O ASN (Advance Shipping Notice) permite que a mercadoria seja esperada antes de chegar. O CT-e valida o transporte e o romaneio lista volumes e itens."}, {"tema": "Recebimento · KPIs", "q": "Em um recebimento de 1.000 itens, 20 vieram com divergência. Qual o índice de divergência?", "opts": ["2%", "20%", "0,2%"], "exp": "Índice de divergência = (20 ÷ 1.000) × 100 = 2%. A meta é no máximo 1%, então está acima do aceitável."}, {"tema": "Recebimento · Erros comuns", "q": "Dar entrada no sistema sem conferir fisicamente a mercadoria provoca:", "opts": ["mais acuracidade, pois o sistema confirma tudo", "maior rastreabilidade dos lotes e das validades", "saldo virtual diferente do estoque físico"], "exp": "É o início da desacuracidade: o sistema mostra uma quantidade que não existe na prateleira."}, {"tema": "Recebimento · Estudo de caso", "q": "No caso da Distribuidora Alfa, qual conjunto de ações levou a divergência de 12% para 1,8%?", "opts": ["mais conferentes, planilhas e conferência visual", "WMS, conferência cega, coletores e treinamento", "troca de transportadora e aumento do estoque"], "exp": "A Alfa implantou WMS, conferência cega, coletores de código de barras, agendamento e 40h de treinamento."}, {"tema": "Gestão de estoque · Custos", "q": "Qual é a principal consequência de manter um estoque alto e parado?", "opts": ["Capital imobilizado e custo de armazenagem", "venda perdida e cliente indo ao concorrente", "maior giro e menor custo de manutenção"], "exp": "Excesso gera capital parado, custo de armazenagem e risco de vencimento. Venda perdida é consequência da ruptura."}, {"tema": "Gestão de estoque · PEPS e FEFO", "q": "No método FEFO, sai primeiro o produto que:", "opts": ["entrou primeiro, sem olhar a validade", "entrou por último e ficou na frente", "tem a data de validade mais próxima"], "exp": "FEFO (First Expired, First Out) prioriza a validade, independentemente da data de entrada. Já o PEPS segue a ordem de entrada."}, {"tema": "Gestão de estoque · Curva ABC", "q": "Na Curva ABC, os itens da classe A devem receber:", "opts": ["controle simplificado e inventário eventual", "o mesmo tratamento dado aos itens da classe C", "controle rigoroso e inventário mais frequente"], "exp": "Classe A concentra a maior parte do valor com poucos itens: prioridade máxima, inventário semanal e estoque calculado."}, {"tema": "Gestão de estoque · Inventário", "q": "Qual é a principal vantagem do inventário cíclico em relação ao inventário geral?", "opts": ["contagem contínua, sem parar a operação", "contar 100% do estoque uma vez por ano", "dispensar a investigação de divergências"], "exp": "O cíclico conta parte do estoque de forma contínua e a operação segue normalmente. O ajuste só é feito após investigar a causa."}, {"tema": "Gestão de estoque · ERP e WMS", "q": "O WMS responde principalmente a qual pergunta?", "opts": ["Quanto a empresa faturou neste mês?", "Em que endereço o item está guardado?", "Qual fornecedor oferece o menor preço?"], "exp": "O ERP enxerga o negócio como um todo (quantas unidades tenho?). O WMS enxerga cada endereço do armazém."}, {"tema": "Gestão de estoque · Tipos de estoque", "q": "O estoque em trânsito é aquele que:", "opts": ["perdeu valor por vencimento ou avaria", "cobre os picos de demanda de fim de ano", "já foi comprado, mas ainda não chegou"], "exp": "Em trânsito já pertence à empresa, mas não está disponível para venda. O que perdeu valor é obsoleto e o que cobre picos é sazonal."}, {"tema": "Cálculos · Estoque médio", "q": "Uma empresa iniciou o período com 1.000 un. e terminou com 600 un. Qual o estoque médio?", "opts": ["800 unidades", "1.600 unidades", "400 unidades"], "exp": "Estoque médio = (inicial + final) ÷ 2 = (1.000 + 600) ÷ 2 = 800 unidades."}, {"tema": "Cálculos · Giro de estoque", "q": "Uma empresa vendeu 10.000 unidades no ano com estoque médio de 2.000 unidades. Qual o giro?", "opts": ["12 vezes ao ano", "5 vezes ao ano", "2 vezes ao ano"], "exp": "Giro = vendas ÷ estoque médio = 10.000 ÷ 2.000 = 5 vezes ao ano (renovação a cada ~73 dias)."}, {"tema": "Cálculos · Estoque de segurança", "q": "Demanda média de 80 un./dia e lead time médio de 5 dias. Máximos: 100 un./dia e 7 dias. Qual o estoque de segurança, por ES = (CDmáx × TRmáx) − (CDméd × TRméd)?", "opts": ["700 unidades", "300 unidades", "400 unidades"], "exp": "ES = (100 × 7) − (80 × 5) = 700 − 400 = 300 unidades."}, {"tema": "Cálculos · Ponto de pedido", "q": "Demanda de 50 un./dia, lead time de 10 dias e estoque de segurança de 100 un. Qual o ponto de pedido?", "opts": ["500 unidades", "750 unidades", "600 unidades"], "exp": "PP = (demanda diária × lead time) + ES = (50 × 10) + 100 = 600 unidades."}, {"tema": "Cálculos · Cobertura", "q": "Estoque atual de 1.200 un. e demanda média de 100 un./dia. Qual a cobertura de estoque?", "opts": ["12 dias", "120 dias", "8 dias"], "exp": "Cobertura = estoque atual ÷ demanda média diária = 1.200 ÷ 100 = 12 dias."}, {"tema": "Cálculos · LEC / EOQ", "q": "O Lote Econômico de Compra (LEC/EOQ) representa a quantidade por pedido que:", "opts": ["garante o maior desconto possível por volume", "elimina o estoque de segurança de cada item", "equilibra custo de pedido e de armazenagem"], "exp": "O LEC é o ponto em que a soma do custo de pedido com o custo de manutenção é mínima. Fórmula: √(2DS ÷ H)."}, {"tema": "Armazenagem · Porta-paletes", "q": "Qual sistema oferece acesso direto a 100% dos paletes e é ideal para estoques com muitos SKUs?", "opts": ["Drive-In (alta densidade em túneis fixos)", "Porta-paletes convencional (seletivo)", "Cantilever (sem colunas frontais)"], "exp": "O convencional tem a maior seletividade. Drive-In é de alta densidade, mas com baixa seletividade. Cantilever é para cargas longas."}, {"tema": "Armazenagem · Drive-In", "q": "No sistema Drive-In, a empilhadeira entra nos túneis da estrutura e a lógica de saída é:", "opts": ["LIFO, com entrada e saída pelo mesmo lado", "FIFO, com entrada e saída por lados opostos", "FEFO, com roletes e movimentação por gravidade"], "exp": "Drive-In usa o mesmo lado para entrar e sair (LIFO). Quando a entrada e a saída são em lados opostos, é o Drive-Through (FIFO)."}, {"tema": "Armazenagem · Flow Rack", "q": "Qual sistema usa roletes inclinados, movimenta os paletes por gravidade e garante FIFO para perecíveis?", "opts": ["Push Back", "Mobile Rack", "Flow Rack"], "exp": "No Flow Rack o palete entra por um lado e sai pelo outro, 100% FIFO. O Push Back é LIFO e o Mobile Rack tem corredores móveis."}, {"tema": "Armazenagem · Coletores de dados", "q": "Os coletores de dados no armazém servem para:", "opts": ["substituir o WMS na gestão das tarefas", "ler códigos e enviar o registro ao sistema", "movimentar paletes entre os corredores do CD"], "exp": "Coletores leem código de barras ou RFID e enviam a informação ao sistema central, agilizando picking, recebimento, expedição e inventário."}, {"tema": "Armazenagem · Endereçamento", "q": "No padrão Rua – Módulo – Nível – Posição, o endereço A-01-B-02 indica que o “B” representa:", "opts": ["o nível (altura) da posição na estrutura", "a rua (corredor) onde o item está guardado", "o módulo dentro do prédio de armazenagem"], "exp": "A leitura é: Rua A, Módulo 01, Nível B (2º nível), Posição 02."}, {"tema": "Armazenagem · Endereçamento dinâmico", "q": "Qual é a principal vantagem do endereçamento dinâmico?", "opts": ["melhor aproveitamento do espaço disponível", "facilidade de memorizar o local de cada item", "menor necessidade de sistema de gestão"], "exp": "No dinâmico o produto vai para qualquer endereço livre, aproveitando melhor o espaço. Por isso exige WMS. A facilidade de memorizar é do endereço fixo."}, {"tema": "Armazenagem · RFID", "q": "Diferente do código de barras, o RFID:", "opts": ["exige o leitor apontado para cada item, um por vez", "guarda menos informação e é bem mais barato", "lê vários itens de uma vez, sem linha de visão"], "exp": "O RFID usa ondas de rádio, permite leitura simultânea e sem contato visual, e tem maior capacidade de dados. O código de barras é mais barato."}, {"tema": "Armazenagem · Paletização", "q": "O palete PBR, padrão brasileiro de acordo com a NBR 9.192, tem dimensões de:", "opts": ["800 × 1.200 mm", "1.000 × 1.200 mm", "1.200 × 1.200 mm"], "exp": "O palete PBR é padronizado em 1.000 × 1.200 mm, múltiplo das caixas padrão e adequado a caminhões baú e contêineres."}];
+const GAB = atob("QkNBQ0JBQkFDQkFDQ0FCQ0FCQkNBQ0JBQ0JBQUNC");    // gabarito (A, B, C) codificado só para não ficar legível de cara
+const L = ["A","B","C"];
+
+const $ = id => document.getElementById(id);
+const state = {nome:"",curso:"",cur:0,resp:new Array(Q.length).fill(-1),started:false,done:false};
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => n.toFixed(1).replace(".",",");
+
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200)}
+function show(id){["screenStart","screenQuiz","screenResult"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo({top:0,behavior:"smooth"})}
+
+/* início */
+$("btnStart").onclick=()=>{
+  const n=$("nome").value.trim(), c=$("curso").value.trim();
+  $("nome").classList.toggle("err",n.length<5||!n.includes(" "));
+  $("curso").classList.toggle("err",c.length<3);
+  if(n.length<5||!n.includes(" ")){$("hint").textContent="Digite seu nome completo (nome e sobrenome).";return}
+  if(c.length<3){$("hint").textContent="Informe o nome do seu curso.";return}
+  $("hint").textContent="";
+  state.nome=n;state.curso=c;state.started=true;
+  $("whoNome").textContent=n;$("whoCurso").textContent=c;
+  buildDots();render();show("screenQuiz");
+};
+["nome","curso"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$("btnStart").click()}));
+
+/* questões */
+function answered(){return state.resp.filter(x=>x>=0).length}
+function render(){
+  const q=Q[state.cur], i=state.cur;
+  $("qTopic").textContent="Questão "+String(i+1).padStart(2,"0")+" · "+q.tema;
+  $("qText").innerHTML=esc(q.q);
+  $("qOpts").innerHTML=q.opts.map((o,k)=>`<button class="opt ${state.resp[i]===k?"sel":""}" data-k="${k}"><span class="l">${L[k]}</span><span>${esc(o)}</span></button>`).join("");
+  $("qOpts").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{state.resp[i]=+b.dataset.k;render()});
+  const a=answered();
+  $("barFill").style.width=(a/Q.length*100)+"%";
+  $("progTxt").textContent=a+"/"+Q.length+" respondidas";
+  $("btnPrev").disabled=i===0;
+  const last=i===Q.length-1;
+  $("btnNext").classList.toggle("hidden",last);
+  $("btnFinish").classList.toggle("hidden",!last);
+  $("btnFinish").disabled=a<Q.length;
+  $("dotLbl").textContent=a<Q.length?"faltam "+(Q.length-a)+" questão(ões) para finalizar":"tudo respondido: vá até a última questão e finalize";
+  document.querySelectorAll(".dot").forEach((d,k)=>{d.classList.toggle("ans",state.resp[k]>=0);d.classList.toggle("cur",k===i)});
+}
+function buildDots(){$("dots").innerHTML=Q.map((_,k)=>`<button class="dot" data-k="${k}">${k+1}</button>`).join("");
+  document.querySelectorAll(".dot").forEach(d=>d.onclick=()=>{state.cur=+d.dataset.k;render()})}
+$("btnPrev").onclick=()=>{if(state.cur>0){state.cur--;render()}};
+$("btnNext").onclick=()=>{if(state.cur<Q.length-1){state.cur++;render()}};
+$("btnFinish").onclick=()=>{
+  if(answered()<Q.length){toast("Responda todas as questões antes de finalizar.");return}
+  if(!confirm("Deseja finalizar a avaliação? Depois disso não será possível alterar as respostas.")) return;
+  finish();
+};
+document.addEventListener("keydown",e=>{
+  if($("screenQuiz").classList.contains("hidden")||state.done)return;
+  const k={a:0,b:1,c:2,"1":0,"2":1,"3":2}[e.key.toLowerCase()];
+  if(k!==undefined){state.resp[state.cur]=k;render()}
+  else if(e.key==="ArrowRight"&&state.cur<Q.length-1){state.cur++;render()}
+  else if(e.key==="ArrowLeft"&&state.cur>0){state.cur--;render()}
+});
+window.addEventListener("beforeunload",e=>{if(state.started&&!state.done){e.preventDefault();e.returnValue=""}});
+
+/* resultado */
+function finish(){
+  state.done=true;
+  const ok=state.resp.map((r,i)=>L[r]===GAB[i]);
+  const ac=ok.filter(Boolean).length, er=Q.length-ac;
+  const nota=ac/Q.length*NOTA_MAXIMA, pc=Math.round(ac/Q.length*100);
+  state.ok=ok;state.ac=ac;state.er=er;state.nota=nota;state.pc=pc;
+  const col=nota>=MEDIA?"var(--gr)":nota>=MEDIA*0.7?"var(--am)":"var(--rd)";
+  $("ring").style.setProperty("--c",col);
+  let p=0;const t=setInterval(()=>{p+=2;if(p>=pc){p=pc;clearInterval(t)}$("ring").style.setProperty("--p",p)},18);
+  $("rNota").textContent=fmt(nota);$("rNota").style.color=col;
+  $("rAc").textContent=ac;$("rEr").textContent=er;$("rPc").textContent=pc+"%";
+  $("rNome").textContent=state.nome;$("rCurso").textContent=state.curso;
+  $("rData").textContent=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+  let tt,vv;
+  if(nota>=9){tt="Excelente!";vv="Domínio muito bom do conteúdo. Parabéns pelo desempenho!"}
+  else if(nota>=MEDIA){tt="Aprovado(a)!";vv="Bom resultado. Revise as questões erradas para fechar as lacunas."}
+  else{tt="Precisa revisar";vv="Seu resultado ficou abaixo da média ("+fmt(MEDIA)+"). Estude os pontos que errou e converse com o professor."}
+  $("rTitle").textContent=tt;$("rVerdict").textContent=vv;
+  $("tabOk").textContent="Acertos ("+ac+")";$("tabNo").textContent="Erros ("+er+")";
+  $("review").innerHTML=Q.map((q,i)=>{
+    const r=state.resp[i], right=ok[i];
+    const gi=L.indexOf(GAB[i]);
+    let lines=`<div class="ln ${right?"g":"r"}"><i>sua resposta</i>${L[r]}) ${esc(q.opts[r])}</div>`;
+    if(MOSTRAR_CORRECAO && !right) lines+=`<div class="ln g"><i>correta</i>${L[gi]}) ${esc(q.opts[gi])}</div>`;
+    const exp=MOSTRAR_CORRECAO?`<div class="exp">💡 ${esc(q.exp)}</div>`:"";
+    return `<div class="rev ${right?"ok":"no"}" data-s="${right?"ok":"no"}"><div class="hd"><span>Questão ${String(i+1).padStart(2,"0")} · ${esc(q.tema)}</span><span class="badge">${right?"✓ ACERTOU":"✗ ERROU"}</span></div><p class="q">${esc(q.q)}</p>${lines}${exp}</div>`}).join("");
+  show("screenResult");
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  const f=b.dataset.f;
+  document.querySelectorAll(".rev").forEach(r=>{const h=f!=="all"&&r.dataset.s!==f;r.classList.toggle("hidden",h);r.classList.toggle("hide",h)});
+});
+$("btnPrint").onclick=()=>{
+  document.querySelectorAll(".rev").forEach(r=>{r.classList.remove("hidden")});
+  window.print();
+};
+$("btnCopy").onclick=async()=>{
+  const wrong=state.ok.map((o,i)=>o?null:i+1).filter(Boolean);
+  const txt=`AVALIAÇÃO FINAL · Administração de Materiais e Controle de Estoque\nAluno: ${state.nome}\nCurso: ${state.curso}\nData: ${$("rData").textContent}\nNota: ${fmt(state.nota)} / ${fmt(NOTA_MAXIMA)}\nAcertos: ${state.ac} | Erros: ${state.er} | Aproveitamento: ${state.pc}%\nQuestões erradas: ${wrong.length?wrong.join(", "):"nenhuma"}`;
+  try{await navigator.clipboard.writeText(txt);toast("Resultado copiado!")}
+  catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("Resultado copiado!")}
+};
+</script>
+</body>
+</html>
